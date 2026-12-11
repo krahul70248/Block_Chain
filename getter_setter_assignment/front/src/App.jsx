@@ -2,8 +2,10 @@
 import React, { useState, useEffect } from 'react'
 import { ethers } from 'ethers'
 import { parseUint256 } from './uint256.js'
+import { checkContractNetwork } from './network.js'
 
-const CONTRACT_ADDRESS = '0x63eA0F7C1c0D7E59E41C09a13a625b9391152987'
+const CONTRACT_ADDRESS = import.meta.env.VITE_CONTRACT_ADDRESS
+const CHAIN_ID = import.meta.env.VITE_CHAIN_ID
 
 const ABI = [
   { "inputs": [{ "internalType": "uint256", "name": "_value", "type": "uint256" }], "name": "setValue", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
@@ -56,6 +58,27 @@ export default function App() {
     })()
   }, [provider])
 
+  useEffect(() => {
+    const wallet = window.ethereum
+    if (!wallet?.on || !wallet?.removeListener) return
+    const resetAccount = () => {
+      setSigner(null)
+      setAccount(null)
+      setStatus('Wallet account changed; reconnect before writing')
+    }
+    const resetChain = () => {
+      resetAccount()
+      setValue('')
+      setProvider(new ethers.BrowserProvider(wallet))
+    }
+    wallet.on('accountsChanged', resetAccount)
+    wallet.on('chainChanged', resetChain)
+    return () => {
+      wallet.removeListener('accountsChanged', resetAccount)
+      wallet.removeListener('chainChanged', resetChain)
+    }
+  }, [])
+
   const connectWallet = async () => {
     if (!provider) return setStatus('No provider (install MetaMask)')
     try {
@@ -72,6 +95,7 @@ export default function App() {
   const fetchValue = async () => {
     if (!provider) return setStatus('Provider not initialized')
     try {
+      await checkContractNetwork(window.ethereum, CONTRACT_ADDRESS, CHAIN_ID)
       setStatus('Reading value...')
       const readContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider)
       const v = await readContract.getValue()
@@ -91,6 +115,7 @@ export default function App() {
       return setStatus(err.message)
     }
     try {
+      await checkContractNetwork(window.ethereum, CONTRACT_ADDRESS, CHAIN_ID)
       setStatus('Sending transaction...')
       const writeContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer)
       const tx = await writeContract.setValue(parsedValue)
@@ -105,17 +130,28 @@ export default function App() {
 
   useEffect(() => {
     if (!provider) return
-    const readContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider)
-    const handler = (newValue, changedBy) => {
-      setValue(newValue.toString())
-      setStatus(`ValueChanged: ${newValue.toString()} by ${changedBy}`)
+    let active = true
+    let subscription
+    const handler = (newValue) => {
+      if (active) setValue(newValue.toString())
     }
-    readContract.on('ValueChanged', handler).catch(err => {
-      setStatus('Event subscription failed: ' + err.message)
-    })
+    const start = async () => {
+      try {
+        await checkContractNetwork(window.ethereum, CONTRACT_ADDRESS, CHAIN_ID)
+        if (!active) return
+        const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider)
+        await contract.on('ValueChanged', handler)
+        if (!active) await contract.off('ValueChanged', handler)
+        else subscription = contract
+      } catch (err) {
+        if (active) setStatus(err.message)
+      }
+    }
+    start()
     return () => {
-      readContract.off('ValueChanged', handler).catch(() => {
-        // The wallet may have disconnected before cleanup.
+      active = false
+      subscription?.off('ValueChanged', handler).catch(() => {
+        // Wallet may already be disconnected.
       })
     }
   }, [provider])

@@ -21,7 +21,7 @@ npm ci
 npm run dev
 ```
 
-The frontend contains a fixed contract address. For experimentation, use a local development chain and a matching locally deployed contract address; do not send real funds. The SimpleStorage regression suite now covers the default state, overwrite, maximum value/reset and arbitrary uint256 round trips. Run `forge test -vv` from `getter_setter_assignment/getter_setter_contract`. [CI evidence](https://github.com/krahul70248/Block_Chain/actions/runs/48768485971): four tests passed, including 256 fuzz cases.
+The frontend requires an explicit chain ID and contract address in its local environment configuration (see the frontend README). For experimentation, use a local development chain; do not send real funds. The SimpleStorage regression suite now covers the default state, overwrite, maximum value/reset and arbitrary uint256 round trips. Run `forge test -vv` from `getter_setter_assignment/getter_setter_contract`. [CI evidence](https://github.com/krahul70248/Block_Chain/actions/runs/48768485971): four tests passed, including 256 fuzz cases.
 
 ## Scope
 
