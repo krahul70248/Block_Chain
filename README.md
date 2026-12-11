@@ -21,10 +21,10 @@ npm ci
 npm run dev
 ```
 
-The frontend contains a fixed contract address. For experimentation, use a local development chain and a matching locally deployed contract address; do not send real funds. The original Foundry test scaffold refers to a contract name that does not match the current `SimpleStorage` implementation and requires correction before a passing test suite can be claimed.
+The frontend contains a fixed contract address. For experimentation, use a local development chain and a matching locally deployed contract address; do not send real funds. The SimpleStorage regression suite now covers the default state, overwrite, maximum value/reset and arbitrary uint256 round trips. Run `forge test -vv` from `getter_setter_assignment/getter_setter_contract`. [CI evidence](https://github.com/krahul70248/Block_Chain/actions/runs/48768485971): four tests passed, including 256 fuzz cases.
 
 ## Scope
 
-This repository is an educational record of Solidity and Web3 experimentation. The lending exercise is unaudited, assumes simplified collateral valuation, and is not suitable for real assets or production use. No live deployment or test execution is claimed here.
+This repository is an educational record of Solidity and Web3 experimentation. The lending exercise is unaudited, assumes simplified collateral valuation, and is not suitable for real assets or production use. No live deployment or lending-contract security audit is claimed here.
 
 For my current applied AI and full-stack projects, see [VidSense AI](https://github.com/krahul70248/VidSense-AI) and [BizPilot AI](https://github.com/krahul70248/BizPilot-AI).
