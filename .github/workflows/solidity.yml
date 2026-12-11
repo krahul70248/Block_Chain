@@ -23,4 +23,7 @@ jobs:
         working-directory: getter_setter_assignment/front
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - run: node --test
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

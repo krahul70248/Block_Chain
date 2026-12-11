@@ -27,7 +27,7 @@ export default function App() {
   useEffect(() => {
     if (typeof window !== 'undefined' && window.ethereum) {
       try {
-        const p = (ethers.BrowserProvider) ? new ethers.BrowserProvider(window.ethereum) : new ethers.providers.Web3Provider(window.ethereum)
+        const p = new ethers.BrowserProvider(window.ethereum)
         setProvider(p)
       } catch (err) {
         setStatus('Provider init error: ' + err.message)
@@ -110,9 +110,13 @@ export default function App() {
       setValue(newValue.toString())
       setStatus(`ValueChanged: ${newValue.toString()} by ${changedBy}`)
     }
-    readContract.on('ValueChanged', handler)
+    readContract.on('ValueChanged', handler).catch(err => {
+      setStatus('Event subscription failed: ' + err.message)
+    })
     return () => {
-      try { readContract.off('ValueChanged', handler) } catch (e) {}
+      readContract.off('ValueChanged', handler).catch(() => {
+        // The wallet may have disconnected before cleanup.
+      })
     }
   }, [provider])
 
