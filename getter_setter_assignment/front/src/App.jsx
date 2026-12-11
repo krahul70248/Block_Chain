@@ -1,6 +1,7 @@
 // src/App.jsx
 import React, { useState, useEffect } from 'react'
 import { ethers } from 'ethers'
+import { parseUint256 } from './uint256.js'
 
 const CONTRACT_ADDRESS = '0x63eA0F7C1c0D7E59E41C09a13a625b9391152987'
 
@@ -83,11 +84,16 @@ export default function App() {
 
   const writeValue = async () => {
     if (!signer) return setStatus('Wallet not connected (signer missing)')
-    if (inputValue === '') return setStatus('Enter a value')
+    let parsedValue
+    try {
+      parsedValue = parseUint256(inputValue)
+    } catch (err) {
+      return setStatus(err.message)
+    }
     try {
       setStatus('Sending transaction...')
       const writeContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer)
-      const tx = await writeContract.setValue(BigInt(inputValue))
+      const tx = await writeContract.setValue(parsedValue)
       setStatus('Transaction sent: ' + tx.hash)
       await tx.wait()
       setStatus('Transaction confirmed')
@@ -130,10 +136,10 @@ export default function App() {
           <div style={{ fontFamily: 'monospace', fontSize: 24 }}>{value === '' ? '—' : value}</div>
         </div>
         <div style={{ marginTop: 12 }}>
-          <input type="number" value={inputValue} onChange={e => setInputValue(e.target.value)} placeholder="new numeric value" />
+          <input type="text" inputMode="numeric" aria-label="New unsigned integer value" value={inputValue} onChange={e => setInputValue(e.target.value)} placeholder="new numeric value" />
           <button onClick={writeValue} style={{ marginLeft: 8 }}>Set Value</button>
         </div>
-        <div style={{ marginTop: 12, color: '#6b7280' }}>{status}</div>
+        <div role="status" style={{ marginTop: 12, color: '#6b7280' }}>{status}</div>
       </div>
     </div>
   )
