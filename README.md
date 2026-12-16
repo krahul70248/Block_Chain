@@ -28,3 +28,7 @@ The frontend requires an explicit chain ID and contract address in its local env
 This repository is an educational record of Solidity and Web3 experimentation. The lending exercise is unaudited, assumes simplified collateral valuation, and is not suitable for real assets or production use. No live deployment or lending-contract security audit is claimed here.
 
 For my current applied AI and full-stack projects, see [VidSense AI](https://github.com/krahul70248/VidSense-AI) and [BizPilot AI](https://github.com/krahul70248/BizPilot-AI).
+
+## Wallet boundary verification (2026-12-16)
+
+The frontend now rejects malformed/coercible chain IDs both before and after the bytecode lookup, following [EIP-695](https://eips.ethereum.org/EIPS/eip-695) and [EIP-1474](https://eips.ethereum.org/EIPS/eip-1474). Two new tests fail on the prior implementation and pass with the check; all 21 frontend Node tests passed against synthetic wallets. This validates response format, not the trustworthiness of a wallet, deployed contract or chain. No actual wallet, assets, network transaction or Foundry rerun was available during this local check. The separate lending exercise remains unaudited and unsuitable for actual funds. A real contract security review, pinned compiler/dependencies and local-chain integration tests are required before considering a release.

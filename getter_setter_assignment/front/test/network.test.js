@@ -34,3 +34,14 @@ test('requires explicit valid deployment configuration', async () => {
     await assert.rejects(checkContractNetwork(wallet(), address, bad), /chain ID/)
   }
 })
+
+test('rejects coercible malformed chain IDs before asking for contract bytecode', async () => {
+  for (const reply of [true, 31337, '31337', ' 0x7a69 ', '0x07a69', ['0x7a69']]) {
+    const calls = []
+    await assert.rejects(checkContractNetwork({request: async ({method}) => {calls.push(method); return method === 'eth_chainId' ? reply : '0x6000'}}, address, reply === true ? '1' : '31337'), /Invalid wallet chain ID/)
+    assert.deepEqual(calls, ['eth_chainId'])
+  }
+})
+test('rejects malformed chain confirmation after bytecode lookup', async () => {
+  await assert.rejects(checkContractNetwork(wallet('0x7a69', '0x6000', 31337), address, '31337'), /Invalid wallet chain ID/)
+})
